@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Friendship lessons!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #09090b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    color: #fff;
+  }
+
+  .tv-wrapper {
+    position: relative;
+    width: 98vw;
+    max-width: 900px;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Ровно подогнанный экран под рамку телевизора */
+  .tv-screen {
+    position: absolute;
+    top: 15.5%;
+    left: 11.5%;
+    width: 68.5%;
+    height: 69%;
+    background: #111;
+    border-radius: 26px;
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  .scanlines {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 30;
+  }
+
+  .tv-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 40;
+    pointer-events: none;
+  }
+
+  .tv-knob-btn {
+    position: absolute;
+    top: 43%;
+    right: 6.5%;
+    width: 7.5%;
+    height: 10%;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    z-index: 50;
+  }
+
+  .screen-view {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4% 5%;
+    z-index: 15;
+  }
+  .screen-view.active { display: flex; }
+
+  #main-menu {
+    background-image: url('bg.png');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    justify-content: space-between;
+    padding-top: 5%;
+    padding-bottom: 12%;
+    animation: fadeInSlow 1.5s ease forwards;
+  }
+  @keyframes fadeInSlow {
+    from { opacity: 0; filter: brightness(0.4); }
+    to { opacity: 1; filter: brightness(1); }
+  }
+
+  .main-logo {
+    width: 68%;
+    max-height: 28%;
+    object-fit: contain;
+    animation: floatLogo 3s ease-in-out infinite;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.55));
+    pointer-events: none;
+    z-index: 16;
+  }
+  @keyframes floatLogo {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .menu-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    z-index: 20;
+  }
+  .img-btn {
+    cursor: pointer;
+    transition: transform 0.12s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2px;
+  }
+  .img-btn:active { transform: scale(0.92); }
+  .menu-btn-img {
+    width: 48%;
+    min-width: 105px;
+    max-width: 190px;
+    height: auto;
+    display: block;
+    pointer-events: none;
+  }
+
+  #alert-btn {
+    position: absolute;
+    bottom: 10%;
+    right: 8%;
+    display: none;
+    z-index: 25;
+    animation: pulseAlert 1.2s infinite;
+  }
+  #alert-btn img { width: 44px; height: auto; pointer-events: none; }
+  @keyframes pulseAlert {
+    0%, 100% { transform: scale(1) rotate(-4deg); }
+    50% { transform: scale(1.15) rotate(4deg); }
+  }
+
+  .back-btn {
+    position: absolute;
+    top: 7%;
+    left: 6%;
+    background: rgba(0,0,0,0.75);
+    border: 2px solid #fff;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 25;
+    font-size: 11px;
+  }
+
+  .music-hint {
+    position: absolute;
+    bottom: 5%;
+    left: 6%;
+    font-size: 10px;
+    background: rgba(0,0,0,0.75);
+    padding: 3px 7px;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 25;
+  }
+
+  #chars-view { background: #141418; justify-content: space-between; padding-top: 14%; padding-bottom: 6%; }
+  .char-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 74%;
+  }
+  .nav-arrow {
+    background: rgba(255,255,255,0.2);
+    border: 2px solid #fff;
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .char-card-img {
+    max-height: 100%;
+    max-width: 66%;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+
+  .code-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.1);
+    padding: 4px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .code-input {
+    width: 58px;
+    padding: 3px 5px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: bold;
+    text-align: center;
+    background: #000;
+    color: #7fff7f;
+    border: 1px solid #666;
+    border-radius: 6px;
+    letter-spacing: 2px;
+  }
+  .code-submit {
+    padding: 4px 9px;
+    background: #ff7b7b;
+    color: #fff;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .code-status { font-size: 10px; color: #ddd; }
+
+  #records-view { background: #101014; padding-top: 15%; }
+  .tapes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 88%;
+    max-height: 80%;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .tape-item {
+    width: 100%;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+
+  .overlay-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.94);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 28;
+    padding: 12px;
+  }
+  .overlay-modal.active { display: flex; }
+  .overlay-modal img {
+    max-width: 90%;
+    max-height: 78%;
+    object-fit: contain;
+  }
+  .close-modal-btn {
+    margin-top: 6px;
+    padding: 5px 14px;
+    background: #b91c1c;
+    color: #fff;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  #screamer-layer {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 29;
+  }
+  #screamer-layer.active {
+    display: flex;
+    animation: shakeScreamer 0.08s infinite;
+  }
+  #screamer-layer img {
+    width: 92%;
+    height: 92%;
+    object-fit: contain;
+  }
+  @keyframes shakeScreamer {
+    0% { transform: translate(4px, -4px) scale(1.05); }
+    50% { transform: translate(-5px, 3px) scale(1.08); }
+    100% { transform: translate(3px, 4px) scale(1.04); }
+  }
+</style>
+</head>
+<body>
+
+<div class="tv-wrapper">
+  <div class="tv-screen">
+    <div class="scanlines"></div>
+
+    <div id="main-menu" class="screen-view active">
+      <img src="logo.png" alt="Friendship lessons!" class="main-logo">
+      <div class="menu-buttons">
+        <div class="img-btn" onclick="openScreen('records-view')">
+          <img src="btn_records.png" alt="Записи" class="menu-btn-img">
+        </div>
+        <div class="img-btn" onclick="openScreen('chars-view')">
+          <img src="btn_chars.png" alt="О персонажах" class="menu-btn-img">
+        </div>
+        <div class="img-btn" onclick="shakeClosed(this)">
+          <img src="btn_closed.png" alt="Временно закрыто" class="menu-btn-img">
+        </div>
+      </div>
+
+      <div id="alert-btn" class="img-btn" onclick="openLetter()">
+        <img src="btn_alert.png" alt="!">
+      </div>
+
+      <div class="music-hint" id="music-toggle" onclick="toggleMusic()">🔊 Музыка: НАЖМИ</div>
+    </div>
+
+    <div id="chars-view" class="screen-view">
+      <div class="back-btn" onclick="openScreen('main-menu')">← Назад</div>
+      <div class="char-stage">
+        <div class="nav-arrow" onclick="changeChar(-1)">◀</div>
+        <img id="char-card" src="card_bols.png" alt="Персонаж" class="char-card-img">
+        <div class="nav-arrow" onclick="changeChar(1)">▶</div>
+      </div>
+      <div class="code-box">
+        <input type="tel" id="code-input" class="code-input" maxlength="3" placeholder="***">
+        <div class="code-submit" onclick="checkCode()">OK</div>
+        <span id="code-status" class="code-status"></span>
+      </div>
+    </div>
+
+    <div id="records-view" class="screen-view">
+      <div class="back-btn" onclick="openScreen('main-menu')">← Назад</div>
+      <div class="tapes-grid">
+        <img src="tape_trailer.png" class="tape-item" onclick="alert('Трейлер сейчас в процессе создания! Скоро выйдет!')">
+        <img src="tape_ep1.png" class="tape-item" onclick="alert('Ошибка: запись временно не работает.')">
+        <img src="tape_ep2.png" class="tape-item" onclick="alert('Ошибка: запись временно не работает.')">
+        <img src="tape_ep3.png" class="tape-item" onclick="alert('Ошибка: запись временно не работает.')">
+        <img src="tape_ep4.png" class="tape-item" onclick="alert('Ошибка: запись временно не работает.')">
+        <img src="tape_ep5.png" class="tape-item" onclick="alert('Ошибка: запись временно не работает.')">
+        <img src="tape_ep6.png" class="tape-item" onclick="alert('Ошибка: запись временно не работает.')">
+      </div>
+    </div>
+
+    <div id="dossier-modal" class="overlay-modal">
+      <img id="dossier-img" src="" alt="Секретный файл">
+      <div class="close-modal-btn" onclick="closeDossier()">Закрыть файл</div>
+    </div>
+
+    <div id="screamer-layer">
+      <img src="screamer_bols.png" alt="!">
+    </div>
+  </div>
+
+  <img id="tv-frame" src="tv_green.png" alt="TV" class="tv-frame">
+  <div class="tv-knob-btn" onclick="toggleMusic()"></div>
+</div>
+
+<audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+
+<script>
+  const characters = [
+    { id: 'bols', card: 'card_bols.png', code: '615', dossier: 'dossier_bols.png', screamer: true },
+    { id: 'jemsi', card: 'card_jemsi.png', code: '748', dossier: 'dossier_jemsi.png', screamer: false },
+{ id: 'snow', card: 'card_snow.png', code: '292', dossier: 'dossier_snow.png', screamer: false },
+{ id: 'origami', card: 'card_origami.png', code: '309', dossier: 'dossier_origami.png', screamer: false },
+{ id: 'puzzle', card: 'card_puzzle.png', code: '153', dossier: 'dossier_puzzle.png', screamer: false }
+];
+let currentIndex = 0;
+let unlockedSet = new Set();
+const audio = document.getElementById('bg-music');
+const tvFrame = document.getElementById('tv-frame');
+const hint = document.getElementById('music-toggle');
+let musicEnabled = true;
+function startAudio() {
+if (musicEnabled && audio.paused && !document.getElementById('dossier-modal').classList.contains('active')) {
+audio.play().then(() => {
+hint.textContent = '🔊 Музыка: ВКЛ';
+}).catch(() => {});
+}
+}
+document.addEventListener('pointerdown', startAudio);
+function toggleMusic() {
+if (audio.paused) {
+musicEnabled = true;
+audio.play().then(() => {
+hint.textContent = '🔊 Музыка: ВКЛ';
+}).catch(() => {});
+} else {
+musicEnabled = false;
+audio.pause();
+hint.textContent = '🔇 Музыка: ВЫКЛ';
+}
+}
+function openScreen(id) {
+startAudio();
+document.querySelectorAll('.screen-view').forEach(s => s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.getElementById('code-status').textContent = '';
+document.getElementById('code-input').value = '';
+}
+function shakeClosed(btn) {
+startAudio();
+btn.style.transform = 'translateX(-6px)';
+setTimeout(() => btn.style.transform = 'translateX(6px)', 80);
+setTimeout(() => btn.style.transform = 'translateX(0)', 160);
+}
+function changeChar(dir) {
+currentIndex = (currentIndex + dir + characters.length) % characters.length;
+document.getElementById('char-card').src = characters[currentIndex].card;
+document.getElementById('code-input').value = '';
+const isUnlocked = unlockedSet.has(characters[currentIndex].id);
+document.getElementById('code-status').textContent = isUnlocked ? '✔ Открыто' : '';
+}
+function checkCode() {
+const val = document.getElementById('code-input').value.trim();
+const char = characters[currentIndex];
+const status = document.getElementById('code-status');
+if (val === char.code) {
+unlockedSet.add(char.id);
+status.textContent = '✔ Доступ разрешен';
+checkAllUnlocked();
+if (char.screamer) {
+const screamer = document.getElementById('screamer-layer');
+audio.pause();
+screamer.classList.add('active');
+setTimeout(() => {
+screamer.classList.remove('active');
+showDossier(char.dossier);
+}, 650);
+} else {
+showDossier(char.dossier);
+}
+} else {
+status.textContent = '✖ Неверный код';
+}
+}
+function showDossier(imgSrc) {
+tvFrame.src = 'tv_red.png';
+audio.pause();
+document.getElementById('dossier-img').src = imgSrc;
+document.getElementById('dossier-modal').classList.add('active');
+}
+function openLetter() {
+showDossier('letter_snow.png');
+}
+function closeDossier() {
+document.getElementById('dossier-modal').classList.remove('active');
+tvFrame.src = 'tv_green.png';
+if (musicEnabled) {
+audio.play().catch(() => {});
+}
+}
+function checkAllUnlocked() {
+if (unlockedSet.size === characters.length) {
+document.getElementById('alert-btn').style.display = 'flex';
+}
+}
